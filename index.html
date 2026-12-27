@@ -74,6 +74,31 @@ button.tp{cursor:pointer}
 .lf.nm{background:#fff}
 .lf.more{font-weight:700}
 .lf b{font-weight:600}a.lf{text-decoration:none}
+/* فروع الشجرة تنفتح في مكانها */
+.tree{align-items:flex-start}
+.t7{align-items:flex-start}.t7::before{top:32px}
+.t7:last-child::after{content:'';position:absolute;inset-inline-start:-30px;width:2px;top:34px;bottom:0;background:var(--white)}
+.tc{position:relative;padding-inline-start:24px;max-width:820px}
+.tc::before{content:'';position:absolute;inset-inline-start:0;width:12px;top:32px;border-top:2px solid var(--c)}
+.tc .tl{padding-inline-start:0;padding-bottom:8px;max-width:none}
+.tc .tl::before,.bx::before{inset-inline-start:-12px;width:12px;top:16px}
+.tc .tl::after{content:'';position:absolute;inset-inline-start:-12px;top:16px;bottom:0;border-inline-start:2px solid var(--c)}
+.bx{position:relative}.bx:not(:last-child){padding-bottom:8px}
+.bx::before{content:'';position:absolute;border-top:2px solid var(--c)}
+.bx::after{content:'';position:absolute;inset-inline-start:-12px;top:0;bottom:0;border-inline-start:2px solid var(--c)}
+.bx:last-child::after{bottom:auto;height:18px}
+.bx>.lf{display:block;width:fit-content}.tc .tl:last-child::after{display:none}
+.lf.more[aria-expanded=true]{background:var(--c);color:var(--f,#fff)}
+.ts{list-style:none;margin:0;padding:9px 0 4px;margin-top:-1px;padding-inline-start:44px;display:flex;flex-direction:column}
+.ts[hidden]{display:none}
+.ts li{position:relative;padding:3px 0;display:flex;flex-wrap:wrap;gap:6px}
+.ts li::before{content:'';position:absolute;inset-inline-start:-26px;top:0;bottom:0;border-inline-start:2px solid var(--c)}
+.ts li:first-child::before{top:-9px}.ts li:last-child::before{bottom:auto;height:20px}.ts li:first-child:last-child::before{height:29px}
+.ts li::after{content:'';position:absolute;inset-inline-start:-26px;width:26px;top:19px;border-top:2px solid var(--c)}
+.ts .lf{display:inline-flex;align-items:center;gap:10px;background:#fff;min-height:34px}
+.ts .lf:hover{background:color-mix(in srgb,var(--c) 12%,#fff)}
+.ts .cd{color:var(--mute);flex:none}.ts .tg{flex:none}
+@media(max-width:700px){.t7:last-child::after,.tc::before,.tc .tl::before,.tc .tl::after,.bx::before,.bx::after{display:none}.tc{padding:0}.tc .tl{padding:8px 0}.ts{padding-inline-start:30px}.ts li::before,.ts li::after{inset-inline-start:-18px}.ts li::after{width:18px}}
 @media(max-width:700px){.tree{flex-direction:column;align-items:stretch;padding:18px 14px}.tbr{padding:14px 0 0 0}.tbr::before,.tb::before,.tl::before{display:none}.tb{flex-direction:column;align-items:stretch}.tl{padding:8px 0 0 0}.troot{text-align:center}}
 .card.soon{background:transparent;border:1px dashed var(--gold)}
 .card.soon h2{color:var(--mute)}.card.soon p{margin:0 0 12px;color:var(--mute)}
@@ -260,12 +285,12 @@ function pdocs(o){
   const fb=Array.isArray(o.fb)?list(3,'نموذج (ب)',o.fb,'لم يُرفع'):L(3,'نموذج (ب)','لم يُرفع',o.fb);
   return `<div class="docs d5">${L(1,'نموذج (أ)',o.fa?'':'قبل التنفيذ — لم يُرفع',o.fa)}${L(2,'موافقة التعليم',o.apprS||(o.appr?'':'لم يُرفع'),o.appr)}${fb}${list(4,'المنفذون',o.ex||[],'لم يُضافوا بعد — يُكتب هنا كل اسم، وبالضغط عليه يفتح جدوله المرفوع للتعليم')}${L(5,'التقرير النهائي',o.due?`يُرفع ${bdi(esc(o.due))} — لم يُرفع`:'يُرفع بعد انتهاء البرنامج — لم يُرفع',o.rep)}</div>`;
 }
-function tleaves(o,more){
+function tleaves(o){
   const A=(t,u)=>u?`<a class="lf ok" href="${esc(u)}" target="_blank" rel="noopener"><b>✓ ${t}</b></a>`:`<span class="lf off">${t} — لم يُرفع</span>`;
   const fb=Array.isArray(o.fb)?(o.fb.length?o.fb.map(x=>A('نموذج (ب) · '+x.n,x.u)).join(''):A('نموذج (ب)','')):A('نموذج (ب)',o.fb);
-  const ex=(o.ex||[]).length?`<span class="lf lab">المنفذون (${o.ex.length}):</span>`+o.ex.map(x=>x.u?`<a class="lf nm" href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.n)}</a>`:`<span class="lf nm">${esc(x.n)}</span>`).join(''):`<span class="lf off">المنفذون — لم يُضافوا بعد</span>`;
+  const ex=(o.ex||[]).length?'':`<span class="lf off">المنفذون — لم يُضافوا بعد</span>`;
   const rp=o.rep?A('التقرير النهائي',o.rep):`<span class="lf off">التقرير النهائي — ${o.due?'يُرفع '+bdi(esc(o.due.replace('نهاية ديسمبر ',''))):'لم يُرفع'}</span>`;
-  return A('نموذج (أ)',o.fa)+A('موافقة التعليم',o.appr)+fb+ex+rp+(more||'');
+  return A('نموذج (أ)',o.fa)+A('موافقة التعليم',o.appr)+fb+ex+rp;
 }
 function pok(o){return !!(o.fa&&o.appr&&(Array.isArray(o.fb)?o.fb.length:o.fb)&&(o.ex||[]).length&&o.rep)}
 function openG(i){
@@ -314,25 +339,40 @@ function setYear(y){
 
 const PC=[['#1b3a52','#fff'],['#c49464','#1b3a52'],['#3b6283','#fff'],['#8a6a45','#fff']];
 const pcol=i=>{const c=PC[(num(i)-1)%PC.length]||PC[0];return `--c:${c[0]};--f:${c[1]}`};
+const OPEN=new Set();/* الفروع المفتوحة، تبقى مفتوحة بعد التحديث التلقائي */
+const lk=(u,h,c='')=>u?`<a class="lf ${c}" href="${esc(u)}" target="_blank" rel="noopener">${h}</a>`:`<span class="lf ${c}">${h}</span>`;
+function branch(key,label,items){if(!items.length)return '';const o=OPEN.has(key);
+  return `<div class="bx"><button class="lf more" data-x="${esc(key)}" aria-expanded="${o}">${label} (${items.length}) <span aria-hidden="true">${o?'↓':'←'}</span></button><ul class="ts"${o?'':' hidden'}>${items.map(x=>`<li>${x}</li>`).join('')}</ul></div>`}
+const exBranch=(key,ex)=>branch(key+'|ex','المنفذون',(ex||[]).map(x=>lk(x.u,esc(x.n))));
+const node=(col,head,leaves,subs)=>`<div class="tb t7" style="${col}">${head}<div class="tc"><div class="tl">${leaves}</div>${subs}</div></div>`;
+const tree=(id,t,sub,nodes)=>$(id).innerHTML=`<div class="troot">${t}<small>${sub}</small></div><div class="tbr">${nodes.join('')}</div>`;
 function tree27(){
-  $('tree27').innerHTML=`<div class="troot">برامج الجمعية 2027<small>${groups.length} برامج · المرفقات والمنفذون</small></div><div class="tbr">${groups.map(g=>{const [c,n]=split(g.i);return `<div class="tb" style="${pcol(g.i)}"><button class="tp" data-g="${esc(g.i)}">${esc(c)} ${esc(n)}<small>اضغط للتفاصيل</small></button><div class="tl">${tleaves(G27[g.i]||{},`<button class="lf more" data-g="${esc(g.i)}">المشاريع (${g.rows.length}) ←</button>`)}</div></div>`}).join('')}</div>`;
+  tree('tree27','برامج الجمعية 2027',`${groups.length} برامج · المرفقات والمشاريع`,groups.map(g=>{const [c,n]=split(g.i),G=G27[g.i]||{};
+    return node(pcol(g.i),`<button class="tp" data-g="${esc(g.i)}">${esc(c)} ${esc(n)}<small>اضغط للتفاصيل</small></button>`,tleaves(G),
+      exBranch('27'+g.i,G.ex)+branch('27'+g.i,'المشاريع',g.rows.map(r=>`<button class="lf" data-k="${r.k}"><span class="cd">${esc(r.code)}</span><span>${esc(r.name)}</span><span class="tg ${r.type==='خدمي'?'moe':''}">${esc(r.type||'—')}</span></button>`)))}));
 }
+const qleaf=(name,v)=>lk(v.url,`<b>${esc(name)}</b><span>ص ${pg(v.pages)}</span><span>${nf(v.n)} مستفيد</span>`)+(v.fb?lk(v.fb,'<b>✓ نموذج (ب)</b>','ok'):'<span class="lf off">نموذج (ب) — لم يُرفع</span>');
 function tree26(){
-  $('tree26').innerHTML=`<div class="troot">برامج الجمعية 2026<small>${PR.length} برامج · المرفقات والمنفذون</small></div><div class="tbr">${PR.map((p,k)=>{const col=pcol(p.main);
-    const leaves=tleaves(g26(p));
-    return `<div class="tb" style="${col}"><button class="tp" data-k6="${k}">${esc(p.main.split(' ')[0])} ${esc(p.name)}<small>اضغط للتفاصيل</small></button><div class="tl">${leaves}</div></div>`}).join('')}</div>`;
+  tree('tree26','برامج الجمعية 2026',`${PR.length} برامج · المرفقات والتقارير`,PR.map((p,k)=>{const o=g26(p),key='26'+p.main+p.name;
+    return node(pcol(p.main),`<button class="tp" data-k6="${k}">${esc(p.main.split(' ')[0])} ${esc(p.name)}<small>اضغط للتفاصيل</small></button>`,tleaves(o),
+      exBranch(key,o.ex)+branch(key+'|q','التقارير الربعية',QN.map((qn,i)=>p.q[i+1]?qleaf(qn,p.q[i+1]):'').filter(Boolean))+
+      branch(key+'|x','دورات ضمن البرنامج',p.extra.map(e=>`<span class="lf"><b>${esc(e.t)}</b></span>`+(e.fa?lk(e.fa,'<b>✓ نموذج (أ)</b>','ok'):'')+(e.appr?lk(e.appr,'<b>✓ موافقة الوزارة</b>','ok'):''))))}));
 }
 let VIEW='cards';
 function setView(v){VIEW=v;document.querySelectorAll('.vw button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));
   const t=v==='tree';$('board').hidden=t;$('tree27').hidden=!t;$('board26').hidden=t;$('tree26').hidden=!t;$('qboard26').hidden=t;$('qtree26').hidden=!t;
   document.querySelectorAll('#v27 .bar').forEach(x=>x.hidden=t);}
 document.querySelectorAll('.vw button').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.v)));
-$('tree27').addEventListener('click',e=>{const g=e.target.closest('[data-g]');if(g)return openG(g.dataset.g);const b=e.target.closest('[data-k]');if(b)open(+b.dataset.k)});
+$('tree27').addEventListener('click',e=>{  const g=e.target.closest('[data-g]');if(g)return openG(g.dataset.g);const b=e.target.closest('[data-k]');if(b)open(+b.dataset.k)});
+/* فتح الفرع وإغلاقه */
+document.addEventListener('click',e=>{const x=e.target.closest('[data-x]');if(!x)return;
+  const o=!OPEN.has(x.dataset.x);OPEN[o?'add':'delete'](x.dataset.x);x.setAttribute('aria-expanded',o);x.lastElementChild.textContent=o?'↓':'←';x.nextElementSibling.hidden=!o});
 $('tree26').addEventListener('click',e=>{const b=e.target.closest('[data-k6]');if(b)open6(+b.dataset.k6)});
 function qtree26(){
-  $('qtree26').innerHTML=`<div class="troot">التقارير الربعية 2026<small>لكل ربع ملفه</small></div><div class="tbr">${QN.map((qn,i)=>{const q=i+1,rows=PR.filter(p=>p.q[q]);
-    const leaves=rows.length?`<a class="lf" href="${esc(rows[0].q[q].url)}" target="_blank" rel="noopener"><b>ملف الربع</b></a>`+rows.map(p=>p.q[q].fb?`<a class="lf" href="${esc(p.q[q].fb)}" target="_blank" rel="noopener">${esc(p.name)} · نموذج (ب)</a>`:`<span class="lf off">${esc(p.name)} · نموذج (ب) لم يُرفع</span>`).join(''):`<span class="lf off">${i===3?'لم يُرفع بعد':'لا يوجد'}</span>`;
-    return `<div class="tb" style="${pcol(String(q))}">${rows.length?`<button class="tp" data-q6="${q}">${qn}<small>اضغط للتفاصيل</small></button>`:`<div class="tp">${qn}<small>—</small></div>`}<div class="tl">${leaves}</div></div>`}).join('')}</div>`;
+  tree('qtree26','التقارير الربعية 2026','لكل ربع ملفه',QN.map((qn,i)=>{const q=i+1,rows=PR.filter(p=>p.q[q]);
+    return node(pcol(String(q)),rows.length?`<button class="tp" data-q6="${q}">${qn}<small>اضغط للتفاصيل</small></button>`:`<div class="tp">${qn}<small>—</small></div>`,
+      rows.length?lk(rows[0].q[q].url,'<b>✓ ملف الربع</b>','ok'):`<span class="lf off">${i===3?'لم يُرفع بعد':'لا يوجد'}</span>`,
+      branch('q'+q,'البرامج',rows.map(p=>qleaf(p.name,p.q[q]))))}));
 }
 $('qtree26').addEventListener('click',e=>{const b=e.target.closest('[data-q6]');if(b)openQ(+b.dataset.q6)});
 renderAll();
