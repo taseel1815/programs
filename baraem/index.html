@@ -589,29 +589,30 @@ document.querySelectorAll('#sec-rank .seg button').forEach(b=>b.addEventListener
 $('resTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;RESTAB=b.dataset.s;renderExtras()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)load(false)});
 /* الرمز */
-const API='',OLD='https://baraem-alquran-1448.netlify.app/';
-const TK='baraem1448_key',api=b=>fetch(API,{method:'POST',body:JSON.stringify(b)}).then(r=>r.json());
+const TK='baraem1448_key',api=b=>fetch('https://baraem-alquran-1448.netlify.app/api/private',{method:'POST',body:JSON.stringify(b),cache:'no-store'}).then(async r=>({s:r.status,...await r.json()}));
 const tk={get(){try{return localStorage.getItem(TK)}catch(e){return null}},set(v){try{v?localStorage.setItem(TK,v):localStorage.removeItem(TK)}catch(e){}}};
 const setPriv=r=>{PRIV=r;$('unl').hidden=!r;render()};
 const latin=s=>String(s).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/\D/g,'').slice(0,4);
 let ADM='',first='';
 const paint=()=>{const v=$('pinN').value=latin($('pinN').value);[...$('pinB').querySelectorAll('i')].forEach((x,i)=>{x.className=(i<v.length?'f':'')+(i===Math.min(v.length,3)?' c':'')});$('pinG').disabled=v.length!==4};
 const err=(t,ok)=>{$('pinE').textContent=t||'';$('pinE').className='er'+(ok?' ok':'')};
-function askPin(){if(!API){window.open(OLD,'_blank','noopener');return}$('pinI').innerHTML=lock;$('pinT').textContent=ADM?(first?'أعد كتابة الرمز للتأكيد':'اختر رمز الدخول'):'أدخل رمز الدخول';$('pinS').textContent=ADM?'٤ أرقام تعطيها من تريد':'٤ أرقام، ويُطلب مرة واحدة في هذا الجهاز';$('pinG').textContent=ADM?(first?'حفظ الرمز':'التالي'):'فتح';$('pinN').value='';paint();if(!$('pin').open){err();$('pin').showModal()}$('pinN').focus()}
+function askPin(){$('pinI').innerHTML=lock;$('pinT').textContent=ADM?(first?'أعد كتابة الرمز للتأكيد':'اختر رمز الدخول'):'أدخل رمز الدخول';$('pinS').textContent=ADM?'٤ أرقام تعطيها من تريد':'٤ أرقام، ويُطلب مرة واحدة في هذا الجهاز';$('pinG').textContent=ADM?(first?'حفظ الرمز':'التالي'):'فتح';$('pinN').value='';paint();if(!$('pin').open){err();$('pin').showModal()}$('pinN').focus()}
 $('pinN').addEventListener('input',()=>{err();paint()});$('pinX').addEventListener('click',()=>$('pin').close());$('pin').addEventListener('close',()=>{first='';ADM=''});
-const MSG={wrong:'الرمز غير صحيح',busy:'الخدمة مشغولة. حاول مرة ثانية.',locked:'محاولات كثيرة. جرّب بعد ربع ساعة.',locked_day:'أُقفل الدخول اليوم لكثرة المحاولات. جرّب غدًا.',unset:'لم يُحدّد الرمز بعد.',admin:'رابط تعيين الرمز غير صحيح.',weak:'رمز سهل التخمين، اختر غيره.'};
+const MSG={wrong:'الرمز غير صحيح',locked:'محاولات كثيرة. جرّب بعد ربع ساعة.',locked_day:'أُقفل الدخول اليوم لكثرة المحاولات. جرّب غدًا.',unset:'لم يُحدّد الرمز بعد.',admin:'رابط تعيين الرمز غير صحيح.',weak:'رمز سهل التخمين، اختر غيره.'};
 $('pinF').addEventListener('submit',async e=>{e.preventDefault();const v=latin($('pinN').value);if(v.length!==4||$('pinG').disabled)return;
  if(ADM&&!first){first=v;err();askPin();return}
  if(ADM&&first!==v){first='';askPin();err('الرمزان غير متطابقين. ابدأ من جديد.');return}
  $('pinG').disabled=true;err();
  try{
+  if(ADM){const r=await api({a:'setpin',admin:ADM,pin:v});if(!r.ok){first='';askPin();err(MSG[r.error]||'تعذّر الحفظ. حاول مرة ثانية.');return}}
   const r=await api({a:'login',pin:v});
   if(r.token){tk.set(r.token);setPriv(r.rows);err(ADM?'تم حفظ الرمز':'تم الفتح',1);setTimeout(()=>$('pin').close(),900)}
   else{$('pinN').value='';paint();err((MSG[r.error]||'تعذّر الفتح. حاول مرة ثانية.')+(r.error==='wrong'?(r.left?`، باقي لك ${AR(r.left)} ${r.left===1?'محاولة':'محاولات'}`:'. جرّب بعد ربع ساعة.'):''));$('pinN').focus()}
  }catch(x){err('تعذّر الاتصال. حاول مرة ثانية.');paint()}
 });
 $('unl').addEventListener('click',()=>{tk.set('');setPriv(null)});
-{if(API&&tk.get())api({a:'get',token:tk.get()}).then(r=>{if(r.rows)setPriv(r.rows);else if(r.s===401||r.s===409)tk.set('')}).catch(()=>{})}
+{const h=location.hash.match(/^#setpin=([\w-]+)$/);if(h){history.replaceState(null,'',location.pathname);ADM=h[1];askPin()}
+ else if(tk.get())api({a:'get',token:tk.get()}).then(r=>{if(r.rows)setPriv(r.rows);else if(r.s===401||r.s===409)tk.set('')}).catch(()=>{})}
 load(false);setInterval(()=>load(false),POLL_SECONDS*1000);
 }
 </script>
